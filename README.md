@@ -63,7 +63,7 @@ Portfolio/
 
 No projects, metrics, dates, testimonials, clients, or URLs were invented. The following elements are currently hidden or awaiting your files:
 
-- **Resume PDF**: Copy your preferred public resume to `client/public/resume.pdf`. Make sure it contains only information you want publicly downloadable (for example, omit private phone numbers if desired). The **Download Resume** button links directly to `/resume.pdf`.
+- **Resume PDF**: A combined, single-page, ATS-friendly master resume generated from your 5 role-specific resumes (with no private phone number included) is ready at `client/public/resume.pdf` and served by the **Download Resume** button. Replace it anytime if you want a custom version.
 - **GitHub Profile URL**: Not yet provided, so the GitHub link is omitted from the navbar, contact section, and footer.
 - **Project Live Demo & Repository Links**: Not yet provided, so project cards display descriptions and tech tags cleanly without empty or dead link buttons.
 - **Project Screenshots**: Not yet provided; cards are designed intentionally as typography-first glass panels.
