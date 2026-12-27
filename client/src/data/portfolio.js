@@ -88,10 +88,10 @@ export const portfolio = {
         subtitle: 'APIs, servers & auth',
         items: [
           { name: 'Node.js', iconKey: 'nodejs', color: '#68A063' },
-          { name: 'Express.js', iconKey: 'express', color: '#F4EFE6' },
-          { name: 'PHP', iconKey: 'php', color: '#9DA6D4' },
-          { name: 'REST APIs', iconKey: 'restapi', color: '#E5A93C' },
-          { name: 'JWT Authentication', iconKey: 'jwt', color: '#D88AE8' },
+          { name: 'Express.js', iconKey: 'express', color: '#F1F5FF' },
+          { name: 'PHP', iconKey: 'php', color: '#9DA6F0' },
+          { name: 'REST APIs', iconKey: 'restapi', color: '#22D3EE' },
+          { name: 'JWT Authentication', iconKey: 'jwt', color: '#C084FC' },
         ],
       },
       {
@@ -115,7 +115,7 @@ export const portfolio = {
         subtitle: 'Version control & workflow',
         items: [
           { name: 'Git', iconKey: 'git', color: '#F05032' },
-          { name: 'GitHub', iconKey: 'github', color: '#F4EFE6' },
+          { name: 'GitHub', iconKey: 'github', color: '#F1F5FF' },
           { name: 'Postman', iconKey: 'postman', color: '#FF6C37' },
           { name: 'VS Code', iconKey: 'vscode', color: '#38A5F5' },
         ],
@@ -186,7 +186,7 @@ export const portfolio = {
         description:
           'Food ordering platform featuring restaurant listings, browsable menus, order placement, and order tracking.',
         tech: ['React', 'Node', 'Express', 'MongoDB'],
-        accent: 'gold',
+        accent: 'indigo',
       },
       {
         id: 'mobility-platforms',
@@ -195,7 +195,7 @@ export const portfolio = {
         description:
           'Cab booking and mobility platforms covering ride, driver, booking, and trip management workflows.',
         tech: ['React', 'Node', 'Express', 'MongoDB'],
-        accent: 'copper',
+        accent: 'cyan',
       },
       {
         id: 'business-logistics',
@@ -204,7 +204,7 @@ export const portfolio = {
         description:
           'Business, logistics, and service management applications engineered for structured day-to-day operations.',
         tech: ['React', 'Node', 'Express', 'MongoDB', 'TypeScript'],
-        accent: 'gold',
+        accent: 'indigo',
       },
       {
         id: 'wordpress-websites',
@@ -213,7 +213,7 @@ export const portfolio = {
         description:
           'Custom page creation, responsive layouts, ongoing content updates, and UI customization for web properties.',
         tech: ['WordPress', 'HTML', 'CSS', 'JavaScript', 'PHP'],
-        accent: 'copper',
+        accent: 'cyan',
       },
       {
         id: 'internship-projects',
@@ -222,7 +222,7 @@ export const portfolio = {
         description:
           'A suite of CRUD applications including a To-Do List, Expense Tracker, and Student Management System.',
         tech: ['React', 'Node', 'Express', 'MongoDB'],
-        accent: 'gold',
+        accent: 'indigo',
       },
     ],
   },

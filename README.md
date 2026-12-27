@@ -4,7 +4,7 @@ A dark, editorial, 3D-animated full-stack developer portfolio built with **React
 
 ## Features
 
-- **Design System**: Dark warm charcoal & amber-gold palette (`#0E0D0B` background, `#181612` surface, `#F4EFE6` text, `#A8A095` muted, `#E5A93C` primary accent, `#C87D55` secondary accent) with glass cards, thin borders, wide `1420px` editorial container, and generous spacing.
+- **Design System**: High-impact **Midnight Velvet, Royal Indigo & Cyan Glow** palette (`#090B14` background, `#121629` surface, `#F1F5FF` text, `#9BA4C4` muted, `#7C5CFC` primary accent, `#22D3EE` secondary accent) with glass cards, thin borders, wide `1420px` editorial container, and generous spacing.
 - **Typography**: **Lora** for headings and **Montserrat** for body text, navigation, and buttons (via Google Fonts).
 - **Single Source of Truth**: Edit all personal details, skills, experience, projects, education, and links in [`client/src/data/portfolio.js`](client/src/data/portfolio.js).
 - **Lazy-Loaded 3D Hero**: Slowly rotating wireframe icosahedron core surrounded by orbiting `react-icons/si` tech logos and a soft mouse-reactive particle field.

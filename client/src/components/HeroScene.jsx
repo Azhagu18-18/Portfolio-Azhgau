@@ -19,9 +19,9 @@ function createSoftParticleTexture() {
     size / 2,
     size / 2
   );
-  gradient.addColorStop(0, 'rgba(255, 248, 232, 0.95)');
-  gradient.addColorStop(0.35, 'rgba(235, 198, 130, 0.55)');
-  gradient.addColorStop(1, 'rgba(229, 169, 60, 0)');
+  gradient.addColorStop(0, 'rgba(245, 248, 255, 0.96)');
+  gradient.addColorStop(0.35, 'rgba(150, 140, 255, 0.58)');
+  gradient.addColorStop(1, 'rgba(124, 92, 252, 0)');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
   const texture = new THREE.CanvasTexture(canvas);
@@ -36,9 +36,9 @@ function ParticleField({ count, reducedMotion, mouseRef }) {
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
 
-    const colorGold = new THREE.Color('#E5A93C');
-    const colorCopper = new THREE.Color('#C87D55');
-    const colorIvory = new THREE.Color('#F4EFE6');
+    const colorIndigo = new THREE.Color('#7C5CFC');
+    const colorCyan = new THREE.Color('#22D3EE');
+    const colorWhite = new THREE.Color('#F1F5FF');
 
     // Deterministic pseudo-random seed for stable composition
     let seed = 42;
@@ -59,7 +59,7 @@ function ParticleField({ count, reducedMotion, mouseRef }) {
       positions[i * 3 + 2] = radius * Math.cos(phi);
 
       const pick = rand();
-      const color = pick < 0.48 ? colorGold : pick < 0.82 ? colorCopper : colorIvory;
+      const color = pick < 0.48 ? colorIndigo : pick < 0.84 ? colorCyan : colorWhite;
       colors[i * 3] = color.r;
       colors[i * 3 + 1] = color.g;
       colors[i * 3 + 2] = color.b;
@@ -219,10 +219,10 @@ function IcosahedronCore({
         <mesh ref={outerRef}>
           <icosahedronGeometry args={[1.48, 1]} />
           <meshBasicMaterial
-            color="#E5A93C"
+            color="#7C5CFC"
             wireframe
             transparent
-            opacity={0.78}
+            opacity={0.82}
           />
         </mesh>
 
@@ -230,13 +230,13 @@ function IcosahedronCore({
         <mesh ref={innerRef}>
           <icosahedronGeometry args={[0.92, 0]} />
           <meshStandardMaterial
-            color="#181612"
-            emissive="#C87D55"
-            emissiveIntensity={0.34}
-            roughness={0.32}
-            metalness={0.72}
+            color="#121629"
+            emissive="#22D3EE"
+            emissiveIntensity={0.42}
+            roughness={0.26}
+            metalness={0.78}
             transparent
-            opacity={0.68}
+            opacity={0.72}
             flatShading
           />
         </mesh>
@@ -245,22 +245,22 @@ function IcosahedronCore({
         <mesh scale={0.96}>
           <icosahedronGeometry args={[1.0, 0]} />
           <meshBasicMaterial
-            color="#C87D55"
+            color="#22D3EE"
             wireframe
             transparent
-            opacity={0.44}
+            opacity={0.48}
           />
         </mesh>
 
         {/* Subtle orbital rings */}
         <mesh ref={ringARef} rotation={[1.28, 0.25, 0]}>
-          <torusGeometry args={[2.08, 0.008, 12, 96]} />
-          <meshBasicMaterial color="#E5A93C" transparent opacity={0.34} />
+          <torusGeometry args={[2.08, 0.009, 12, 96]} />
+          <meshBasicMaterial color="#7C5CFC" transparent opacity={0.42} />
         </mesh>
 
         <mesh ref={ringBRef} rotation={[1.75, -0.58, 0.3]}>
-          <torusGeometry args={[2.32, 0.006, 12, 96]} />
-          <meshBasicMaterial color="#C87D55" transparent opacity={0.28} />
+          <torusGeometry args={[2.32, 0.007, 12, 96]} />
+          <meshBasicMaterial color="#22D3EE" transparent opacity={0.34} />
         </mesh>
       </Float>
     </group>
@@ -308,9 +308,9 @@ export default function HeroScene({ isMobile, reducedMotion, onContextLost }) {
           role="img"
           aria-label="Interactive 3D wireframe icosahedron core surrounded by floating technology logos and particles"
         >
-          <ambientLight intensity={0.68} />
-          <pointLight position={[5, 4, 5]} intensity={1.9} color="#E5A93C" />
-          <pointLight position={[-5, -3, 3]} intensity={1.2} color="#C87D55" />
+          <ambientLight intensity={0.72} />
+          <pointLight position={[5, 4, 5]} intensity={2.1} color="#7C5CFC" />
+          <pointLight position={[-5, -3, 3]} intensity={1.45} color="#22D3EE" />
 
           <ParticleField
             count={particleCount}
