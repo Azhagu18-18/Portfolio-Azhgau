@@ -4,6 +4,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import nodemailer from 'nodemailer';
+import {
+  buildClientAutoReplyEmail,
+  buildOwnerNotificationEmail,
+} from './emailTemplates.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -132,8 +136,19 @@ function createTransporter() {
   });
 }
 
-async function sendViaResend({ name, email, message, text, html }) {
+async function sendViaResend({ to, replyTo, subject, text, html }) {
   const from = process.env.RESEND_FROM || 'Portfolio Contact <onboarding@resend.dev>';
+  const payload = {
+    from,
+    to: [to],
+    subject,
+    text,
+    html,
+  };
+  if (replyTo) {
+    payload.reply_to = replyTo;
+  }
+
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -141,14 +156,7 @@ async function sendViaResend({ name, email, message, text, html }) {
       'Content-Type': 'application/json',
     },
     signal: AbortSignal.timeout(12000),
-    body: JSON.stringify({
-      from,
-      to: [process.env.CONTACT_TO],
-      reply_to: email,
-      subject: `Portfolio Inquiry from ${name}`,
-      text,
-      html,
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -199,46 +207,86 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     const safeName = escapeHtml(data.name);
     const safeEmail = escapeHtml(data.email);
     const safeMessage = escapeHtml(data.message).replace(/\n/g, '<br />');
+    const receivedAt = new Date().toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }) + ' IST';
 
-    const text = [
-      `New message from your portfolio contact form:`,
-      ``,
-      `Name: ${data.name}`,
-      `Email: ${data.email}`,
-      ``,
-      `Message:`,
-      data.message,
-    ].join('\n');
+    const ownerMail = buildOwnerNotificationEmail({
+      rawName: data.name,
+      rawEmail: data.email,
+      safeName,
+      safeEmail,
+      safeMessage,
+      receivedAt,
+    });
 
-    const html = `
-      <div style="font-family: Montserrat, Arial, sans-serif; color: #1f2438; line-height: 1.6; max-width: 600px; border-top: 3px solid #7C5CFC; padding-top: 16px;">
-        <h2 style="margin: 0 0 16px; color: #090B14;">New Portfolio Inquiry</h2>
-        <p style="margin: 4px 0;"><strong>Name:</strong> ${safeName}</p>
-        <p style="margin: 4px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
-        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
-        <p style="margin: 0; white-space: pre-wrap;">${safeMessage}</p>
-      </div>
-    `;
+    const autoReplyMail = buildClientAutoReplyEmail({
+      rawName: data.name,
+      safeName,
+      safeMessage,
+    });
 
-    // Prefer HTTPS email API (works on hosts like Render Free that block SMTP ports 25/465/587)
-    if (isResendConfigured()) {
+    const useResend = isResendConfigured();
+    const transporter = useResend ? null : createTransporter();
+
+    // 1. Send executive notification email to portfolio owner (critical)
+    if (useResend) {
       await sendViaResend({
-        name: data.name,
-        email: data.email,
-        message: data.message,
-        text,
-        html,
+        to: process.env.CONTACT_TO,
+        replyTo: data.email,
+        subject: ownerMail.subject,
+        text: ownerMail.text,
+        html: ownerMail.html,
       });
     } else {
-      const transporter = createTransporter();
       await transporter.sendMail({
         from: process.env.CONTACT_FROM || process.env.SMTP_USER,
         to: process.env.CONTACT_TO,
         replyTo: data.email,
-        subject: `Portfolio Inquiry from ${data.name}`,
-        text,
-        html,
+        subject: ownerMail.subject,
+        text: ownerMail.text,
+        html: ownerMail.html,
       });
+    }
+
+    // 2. Send branded auto-reply confirmation to the visitor (best-effort, non-blocking)
+    // Note: Resend's onboarding@resend.dev sandbox only delivers to the account owner's email
+    // until a custom domain is verified and configured via RESEND_FROM.
+    try {
+      const sendingToOwnAddress =
+        data.email.toLowerCase() === process.env.CONTACT_TO.toLowerCase();
+      const usingSandboxFrom =
+        !process.env.RESEND_FROM ||
+        process.env.RESEND_FROM.includes('onboarding@resend.dev');
+
+      if (!useResend || !usingSandboxFrom || sendingToOwnAddress) {
+        if (useResend) {
+          await sendViaResend({
+            to: data.email,
+            replyTo: process.env.CONTACT_TO,
+            subject: autoReplyMail.subject,
+            text: autoReplyMail.text,
+            html: autoReplyMail.html,
+          });
+        } else {
+          await transporter.sendMail({
+            from: process.env.CONTACT_FROM || process.env.SMTP_USER,
+            to: data.email,
+            replyTo: process.env.CONTACT_TO,
+            subject: autoReplyMail.subject,
+            text: autoReplyMail.text,
+            html: autoReplyMail.html,
+          });
+        }
+      } else {
+        console.info(
+          '[contact] Auto-reply skipped for external recipient (verify a custom domain and set RESEND_FROM on Resend to enable).'
+        );
+      }
+    } catch (replyErr) {
+      console.warn('[contact] Auto-reply failed (owner email still sent):', replyErr.message);
     }
 
     return res.status(200).json({
