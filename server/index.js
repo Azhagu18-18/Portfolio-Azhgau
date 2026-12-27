@@ -179,8 +179,8 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
         data.message,
       ].join('\n'),
       html: `
-        <div style="font-family: Montserrat, Arial, sans-serif; color: #1f2937; line-height: 1.6; max-width: 600px;">
-          <h2 style="margin: 0 0 16px; color: #0B0F1A;">New Portfolio Inquiry</h2>
+        <div style="font-family: Montserrat, Arial, sans-serif; color: #24211c; line-height: 1.6; max-width: 600px; border-top: 3px solid #E5A93C; padding-top: 16px;">
+          <h2 style="margin: 0 0 16px; color: #0E0D0B;">New Portfolio Inquiry</h2>
           <p style="margin: 4px 0;"><strong>Name:</strong> ${safeName}</p>
           <p style="margin: 4px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
           <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
