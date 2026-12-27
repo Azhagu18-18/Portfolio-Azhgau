@@ -89,10 +89,14 @@ export default function Contact() {
     setStatus({ state: 'submitting', message: '' });
     setFieldErrors({});
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+
     try {
       const response = await fetch(`${apiBase}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
@@ -100,6 +104,8 @@ export default function Contact() {
           website: form.website,
         }),
       });
+
+      clearTimeout(timeoutId);
 
       let payload = null;
       try {
@@ -127,11 +133,14 @@ export default function Contact() {
         message:
           payload.message || 'Message sent successfully. Thank you for reaching out!',
       });
-    } catch {
+    } catch (err) {
+      clearTimeout(timeoutId);
       setStatus({
         state: 'error',
         message:
-          'Unable to reach the server right now. Please try again later or reach out directly via email or LinkedIn.',
+          err?.name === 'AbortError'
+            ? 'The request timed out. Please try again in a moment or email directly.'
+            : 'Unable to reach the server right now. Please try again later or reach out directly via email or LinkedIn.',
       });
     }
   };

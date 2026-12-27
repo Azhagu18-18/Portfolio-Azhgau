@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import nodemailer from 'nodemailer';
 
 const app = express();
@@ -94,6 +94,10 @@ function validateContactPayload(body) {
   };
 }
 
+function isResendConfigured() {
+  return Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO);
+}
+
 function isSmtpConfigured() {
   return Boolean(
     process.env.SMTP_HOST &&
@@ -101,6 +105,10 @@ function isSmtpConfigured() {
       process.env.SMTP_PASS &&
       process.env.CONTACT_TO
   );
+}
+
+function isMailConfigured() {
+  return isResendConfigured() || isSmtpConfigured();
 }
 
 function createTransporter() {
@@ -114,6 +122,9 @@ function createTransporter() {
     host: process.env.SMTP_HOST,
     port,
     secure,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 12000,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -121,11 +132,37 @@ function createTransporter() {
   });
 }
 
+async function sendViaResend({ name, email, message, text, html }) {
+  const from = process.env.RESEND_FROM || 'Portfolio Contact <onboarding@resend.dev>';
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    signal: AbortSignal.timeout(12000),
+    body: JSON.stringify({
+      from,
+      to: [process.env.CONTACT_TO],
+      reply_to: email,
+      subject: `Portfolio Inquiry from ${name}`,
+      text,
+      html,
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend API error ${response.status}: ${body.slice(0, 200)}`);
+  }
+}
+
 // Health check
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    mailConfigured: isSmtpConfigured(),
+    mailConfigured: isMailConfigured(),
+    provider: isResendConfigured() ? 'resend' : isSmtpConfigured() ? 'smtp' : 'none',
   });
 });
 
@@ -150,7 +187,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     });
   }
 
-  if (!isSmtpConfigured()) {
+  if (!isMailConfigured()) {
     return res.status(503).json({
       success: false,
       error:
@@ -159,35 +196,50 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
   }
 
   try {
-    const transporter = createTransporter();
     const safeName = escapeHtml(data.name);
     const safeEmail = escapeHtml(data.email);
     const safeMessage = escapeHtml(data.message).replace(/\n/g, '<br />');
 
-    await transporter.sendMail({
-      from: process.env.CONTACT_FROM || process.env.SMTP_USER,
-      to: process.env.CONTACT_TO,
-      replyTo: data.email,
-      subject: `Portfolio Inquiry from ${data.name}`,
-      text: [
-        `New message from your portfolio contact form:`,
-        ``,
-        `Name: ${data.name}`,
-        `Email: ${data.email}`,
-        ``,
-        `Message:`,
-        data.message,
-      ].join('\n'),
-      html: `
-        <div style="font-family: Montserrat, Arial, sans-serif; color: #1f2438; line-height: 1.6; max-width: 600px; border-top: 3px solid #7C5CFC; padding-top: 16px;">
-          <h2 style="margin: 0 0 16px; color: #090B14;">New Portfolio Inquiry</h2>
-          <p style="margin: 4px 0;"><strong>Name:</strong> ${safeName}</p>
-          <p style="margin: 4px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
-          <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
-          <p style="margin: 0; white-space: pre-wrap;">${safeMessage}</p>
-        </div>
-      `,
-    });
+    const text = [
+      `New message from your portfolio contact form:`,
+      ``,
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      ``,
+      `Message:`,
+      data.message,
+    ].join('\n');
+
+    const html = `
+      <div style="font-family: Montserrat, Arial, sans-serif; color: #1f2438; line-height: 1.6; max-width: 600px; border-top: 3px solid #7C5CFC; padding-top: 16px;">
+        <h2 style="margin: 0 0 16px; color: #090B14;">New Portfolio Inquiry</h2>
+        <p style="margin: 4px 0;"><strong>Name:</strong> ${safeName}</p>
+        <p style="margin: 4px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
+        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
+        <p style="margin: 0; white-space: pre-wrap;">${safeMessage}</p>
+      </div>
+    `;
+
+    // Prefer HTTPS email API (works on hosts like Render Free that block SMTP ports 25/465/587)
+    if (isResendConfigured()) {
+      await sendViaResend({
+        name: data.name,
+        email: data.email,
+        message: data.message,
+        text,
+        html,
+      });
+    } else {
+      const transporter = createTransporter();
+      await transporter.sendMail({
+        from: process.env.CONTACT_FROM || process.env.SMTP_USER,
+        to: process.env.CONTACT_TO,
+        replyTo: data.email,
+        subject: `Portfolio Inquiry from ${data.name}`,
+        text,
+        html,
+      });
+    }
 
     return res.status(200).json({
       success: true,

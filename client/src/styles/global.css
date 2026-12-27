@@ -1475,6 +1475,21 @@ img {
   background: rgba(9, 11, 20, 0.94);
 }
 
+/* Override browser white autofill background on dark theme */
+.field-input:-webkit-autofill,
+.field-input:-webkit-autofill:hover,
+.field-input:-webkit-autofill:focus,
+.field-textarea:-webkit-autofill,
+.field-textarea:-webkit-autofill:hover,
+.field-textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px #0d1020 inset;
+  box-shadow: 0 0 0 1000px #0d1020 inset;
+  border-color: var(--border-strong);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .field-input.error,
 .field-textarea.error {
   border-color: var(--danger);
