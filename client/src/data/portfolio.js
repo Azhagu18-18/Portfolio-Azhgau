@@ -20,6 +20,9 @@ export const portfolio = {
     resumeFileName: 'Azhagumalai_Krishnan_Resume.pdf',
     email: 'malaiazhagu750@gmail.com',
     linkedin: 'https://linkedin.com/in/azhagumalai-krishnan-05b9252a0',
+    whatsappUrl: 'https://wa.me/919361939076',
+    whatsappMessage:
+      'Hi Azhagumalai, I visited your portfolio and would like to connect.',
   },
 
   navLinks: [
